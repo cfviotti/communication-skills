@@ -3,7 +3,9 @@ name: pr
 description: Draft, create, or update a pull request title or description, including before and after screenshots, recordings, test evidence and rollout notes. Use for PR bodies in any repository. Skip code review, CI triage and branch operations unless producing the description.
 ---
 
-Follow [the reader check](../../references/reader.md). Write for a reviewer who sees the PR and diff and missed every conversation that led here.
+Read [the reader check](../../references/reader.md). Write for a reviewer who sees the PR and diff and missed every conversation that led here.
+
+**Body only means every word of the answer could be pasted into the PR.** Start at the first template heading and stop at the last relevant line. No preface, divider, notes about omissions, drafting rationale, suggestions or postscript. Never repeat confidential source material even to explain why you excluded it. For a fixture, use only the supplied evidence.
 
 ## Establish the baseline
 
@@ -15,7 +17,7 @@ For an edit, read the live body in full. Preserve human edits, media, issues and
 
 - Match the repo title format and required headings, including gitmoji and conventional scope where expected. Don't copy one repo's checklist into another. Keep optional prose short.
 - Lead with the action a user takes, what unexpectedly happens, and what changes for them. Name the page, condition and visible result. If a feature is new, introduce it. For backend changes use a concrete request, output or invariant without inventing a UI.
-- Give the smallest example that lets the reviewer predict the result. For example, “Rename Books to Fiction and export the catalog. The ZIP still lists Books, so importing it restores the old name. This change writes Fiction to both the category list and each item.” Check that both outcomes are true before using any example.
+- Give the smallest example that lets the reviewer predict the result. Let the example explain the change once. Skip the generic restatement and commit list. For example, “Rename Books to Fiction and export the catalog. The ZIP still lists Books, so importing it restores the old name. This change writes Fiction to both the category list and each item.” Check that both outcomes are true before using any example.
 - Explain why the existing path failed when that helps evaluate the fix. Include a dependency, tradeoff, remaining gap or deployment order only when it changes review or rollout. Clarify what another PR already delivered. Avoid narrating implementation history.
 - Give a reproducible check with the expected outcome. Report what actually ran, where, on which version when relevant, and any meaningful check still missing. A passing unit test or mocked response cannot establish a hosted result.
 
@@ -29,4 +31,4 @@ For an authorized PR update attach through a repo-approved host or the GitHub ed
 
 ## Scope
 
-A request for copy returns copy only. Create as draft unless directed otherwise. Respect branch and push permissions. Do not independently request review, post comments, merge, or trigger workflows. End with the PR link or draft and any relevant evidence gap.
+A request for copy returns copy only. Create as draft unless directed otherwise. Respect branch and push permissions. Do not independently request review, post comments, merge, or trigger workflows. If publishing was requested, report the link and any relevant evidence gap. For a body-only request return only the PR body, including meaningful test gaps inside the appropriate section.
