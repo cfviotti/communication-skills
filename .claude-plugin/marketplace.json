@@ -1,9 +1,16 @@
 {
   "name": "communication-skills",
-  "owner": {"name": "Caio Viotti"},
-  "plugins": [{
-    "name": "comms",
-    "source": "./plugin",
-    "description": "Reader-aware answers, drafts and pull requests for Claude Code and Codex."
-  }]
+  "owner": {
+    "name": "Caio Viotti"
+  },
+  "plugins": [
+    {
+      "name": "comms",
+      "source": "./plugin",
+      "description": "Reader-aware answers, drafts and pull requests for Claude Code and Codex."
+    }
+  ],
+  "metadata": {
+    "description": "Personal communication skills for Claude Code and Codex."
+  }
 }
