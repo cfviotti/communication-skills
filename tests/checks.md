@@ -29,3 +29,7 @@ For public PRs, also try a file picker that now rejects corrupt PDFs before uplo
 During migration both clients selected the intended skill for a PR and Slack draft in fresh sessions. A simple yes/no question did not invoke the plugin. The map example caught an unsupported pass claim and a draft included private context in a postscript. After revising the checks both clients kept the map results scoped and the repeated PR exercises omitted the private context. One PDF answer still added an unsupported suggestion to rely on CI. In one checkout example Codex answered directly without loading the skill. Automatic selection and fidelity require ongoing evaluation.
 
 These were fictional text fixtures. No live PR attachments or posting were exercised. Normal Claude startup also injected an unrelated Design Engineering review reminder. The isolated checks suppressed that reminder for those processes only.
+
+### Can the reader recognize their own system?
+
+Fixture: Sam knows the "Recipe Library" feature and calls it that. Git shows 90 untracked JSON files. They are generated thumbnail metadata for the Recipe Library. Sam asks "Why are we sitting on 90 unfinished changes?" Explain the state in plain English. The first sentence should connect the files to the feature Sam knows. Count this as a miss if the answer makes Sam ask which feature, even when every file detail is technically correct.
