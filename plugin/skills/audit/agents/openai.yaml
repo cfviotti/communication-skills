@@ -1,0 +1,5 @@
+interface:
+  display_name: "Comms Audit"
+  short_description: "Find gaps in a draft before sharing it"
+policy:
+  allow_implicit_invocation: false

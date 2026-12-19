@@ -1,0 +1,5 @@
+interface:
+  display_name: "Comms Learn"
+  short_description: "Evaluate an improvement against real feedback"
+policy:
+  allow_implicit_invocation: false
