@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .reports import inspect_pattern, monthly, show, weekly_text
 from .reviewer import ROOT, STATE, pilot
-from .weekly import BASELINE, WEEK, ZONE, lock, review_week, save, write
+from .weekly import WEEK, ZONE, first_cutoff, lock, review_week, save, write
 
 LABEL = "local.comms.review"
 AGENT = Path.home() / "Library/LaunchAgents" / f"{LABEL}.plist"
@@ -51,7 +51,7 @@ def schedule(enable):
 
 def run(now, state=STATE):
     weeks = []
-    end = BASELINE
+    end = first_cutoff(now, state)
     changed = False
     while end <= now:
         report = state / f"week-{end.date()}.md"

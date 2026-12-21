@@ -9,9 +9,9 @@ from tools.review import reviewer, weekly
 from tools.review.__main__ import run
 from tools.review.exchanges import collect, excerpt
 from tools.review.reports import inspect_pattern, stats
-from tools.review.weekly import BASELINE, WEEK, lock
+from tools.review.weekly import WEEK, ZONE, first_cutoff, lock
 
-END = BASELINE
+END = dt.datetime(2026, 12, 19, 19, 45, tzinfo=ZONE)
 START = END - WEEK
 
 
@@ -187,7 +187,17 @@ class ReviewTest(unittest.TestCase):
             for path in self.state.iterdir():
                 self.assertNotIn("sensitive business", path.read_text())
 
+    def test_new_review_starts_at_latest_completed_cutoff(self):
+        before = END - dt.timedelta(minutes=1)
+        self.assertEqual(first_cutoff(before, self.state), END - WEEK)
+        self.assertEqual(first_cutoff(END + WEEK, self.state), END - WEEK)
+
+    def test_existing_report_anchors_schedule(self):
+        (self.state / f"week-{END.date()}.json").write_text(json.dumps({"end": END.isoformat()}))
+        self.assertEqual(first_cutoff(END + 9 * WEEK, self.state), END)
+
     def test_monthly_uses_four_new_weeks_only(self):
+        first_cutoff(END, self.state)
         def week(end, state):
             return {
                 "rows": [

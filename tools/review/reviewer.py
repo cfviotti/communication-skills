@@ -7,9 +7,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-MODEL = "gpt-6.3-astra"
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".local" / "reviews"
+MODEL_FILE = STATE / "model.txt"
+MODEL = MODEL_FILE.read_text().strip() if MODEL_FILE.exists() else "CLI default"
 
 ISSUES = {
     "context": "Missing context",
@@ -128,8 +129,7 @@ def infer(prompt, output, effort, state=STATE):
             "project_doc_max_bytes=0",
             "-c",
             f'model_reasoning_effort="{effort}"',
-            "-m",
-            MODEL,
+            *(["-m", MODEL] if MODEL != "CLI default" else []),
             "--sandbox",
             "read-only",
             "--output-schema",

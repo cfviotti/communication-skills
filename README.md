@@ -9,41 +9,46 @@ Use one entry point when you need to force a pass. In Claude Code use `/comms:wr
 | Diagnose a specific draft | [audit](plugin/skills/audit/SKILL.md) | Explicit |
 | Test a possible change against feedback | [learn](plugin/skills/learn/SKILL.md) | Explicit |
 
-[The shared reader check](plugin/references/reader.md) is the source of truth. [The global instructions](routing.md) keep the basics available when skill selection misses. The plugin has no automatic sends or background training. Global instructions ask the current agent to save sanitized communication feedback only when the author corrects the writing or explicitly endorses a reusable choice. Examples are fictional. Keep real messages and evaluation logs local.
+[The reader check](plugin/references/reader.md) asks what a reader knows, what they will ask next and what evidence supports the answer. For example, if a reviewer asks how a change passed before it merged, explain what ran on staging, what changed locally and what still needs a hosted test.
 
-## Local installation
+## Install
 
-Run from the repo root. Each client uses the same source.
+Clone the source and run the commands for the client you use. Keep the checkout in place.
 
 ```sh
+git clone https://github.com/cfviotti/communication-skills.git
+cd communication-skills
+
+# Claude Code
 claude plugin marketplace add "$PWD"
 claude plugin install comms@communication-skills
+
+# Codex
 codex plugin marketplace add "$PWD"
 codex plugin add comms@communication-skills
 ```
 
-For new machines, add the contents of routing.md to the global instructions in each app.
+Start a new session and try “Shorten this release note while keeping the open question and the links.” If you want the same routing outside plugin selection, copy the relevant parts of [routing.md](routing.md) into your own instructions and adjust the checkout path. The plugin does not change those files, send messages or start a background review.
 
-To update the skills, bump the plugin version, run `claude plugin update comms@communication-skills` and `codex plugin add comms@communication-skills`, then start fresh sessions. If routing.md changes, sync the marked blocks in both global files and preserve the rollback journal. The source repo must stay at its installed path.
+[Design Eng](https://github.com/cfviotti/design-engineering-skills) is optional. If you clone the two repositories side by side, running `./install.sh --with-comms` from Design Eng installs both in the clients it finds.
 
-## Verification and rollback
+To update, pull the source and run `claude plugin update comms@communication-skills` or `codex plugin add comms@communication-skills`. Start a new session.
 
-Run `.local/venv/bin/python tests/verify.py` on the installed Mac. It checks the two copies against source, validates each manual switch and runs the Codex schema check on shared fields. Claude's manual activation field is checked separately because the standalone Codex validator does not accept it. See [behavioral checks](tests/checks.md).
+## Verify
 
-Keep a local backup of your previous settings before changing global instructions.
+Use Python 3.11 or newer. Run `python3 -m unittest discover -s tests` for feedback and review tests. With PyYAML installed, `python3 tests/verify.py` checks both clients' skill settings. Add `--installed codex` or `--installed claude` to compare a default local cache with the source. See [behavioral checks](tests/checks.md) for examples.
 
-## Feedback and review
+## Optional feedback
 
-An agent can save one short paraphrase per topic and conversation with `python3 tools/feedback.py record topic-slug 'short paraphrase'`. Inspect pending suggestions with `python3 tools/feedback.py list`. They stay in the ignored `.local/learning/inbox` on this machine. Never store private conversations, links or identifiers. Source IDs are hashed. Unidentified sessions cannot inflate counts. Detection relies on the agent recognizing a correction and having write access.
+Choose whether to enable feedback capture in your agent instructions. With your approval, an agent can save one short paraphrase per topic and conversation with `python3 tools/feedback.py record topic-slug 'short paraphrase'`. Inspect pending suggestions with `python3 tools/feedback.py list`. They stay in the ignored `.local/learning/inbox` on this machine. Never store private conversations, links or identifiers. Source IDs are hashed. Unidentified sessions cannot inflate counts. Detection relies on the agent recognizing a correction and having write access.
 
 Two distinct identifiable sessions or one explicit general preference make a topic eligible for review. The Design Engineering daily reminder can include that count when the repos are siblings. Run `comms:learn` to review it. No preferences are promoted automatically. To test isolation, repeat counting and input checks run `python3 -m unittest discover -s tests`.
 
-## Does Comms help?
+## Optional weekly review on macOS
 
-Ask either agent “How is Comms doing?” from any project on this Mac. Both can read
-[the latest weekly report](.local/reviews/latest.md) and [the four-week comparison](.local/reviews/monthly.md)
-once generated. The first report covers the week before installation. The first
-four-week report becomes available after four full weeks with Comms.
+**This sends filtered excerpts from local Claude Code and Codex chats to the signed-in Codex service.** Only run it if you can share that content. The four skills work without it.
+
+The first run uses the most recent complete week as a baseline. Subsequent runs pick up from the saved schedule. Reports live in `.local/reviews/latest.md` and, after four more weeks, `.local/reviews/monthly.md`.
 
 ### What the score means
 
@@ -54,11 +59,10 @@ qualify. Unclear cases and mechanical replies stay out of the denominator.
 An answer with no subsequent user message provides no evidence either way.
 
 Every week one Codex reviewer checks eligible local Claude Code and Codex chats.
-It classifies exchanges with GPT-6.3 Astra at high effort, then examines examples
+It uses the CLI default model at high effort, then examines examples
 from separate chats to challenge the leading finding. Every four weeks the same
 model uses xhigh effort to compare the counts against the previous period and
-the baseline. No other agent runs a parallel review. Learn Taste still collects
-design and engineering preferences separately.
+the baseline. No other agent runs a parallel review. If enabled, Design Eng manages design and engineering preferences separately.
 
 This measures observed follow-ups, not skill activation or causation. Changes
 in task mix, model, chat length or capture coverage can move the rate. Long
@@ -67,9 +71,9 @@ flattened whitespace, so treat changes in layout judgments cautiously.
 An example code lets you check a decision against the original local text.
 No preferences are changed automatically.
 
-### Run on this Mac
+### Run the optional review
 
-From this repo with Python 3.11+ and a signed-in Codex CLI, run
+With readable histories for both clients and a signed-in Codex CLI, run
 `python3 -m tools.review` with one of these arguments.
 
 | Argument | Effect |
@@ -85,8 +89,7 @@ Weeks close Saturday at 19:45 São Paulo time. The Mac checks at login and daily
 at 20:00 local time, then requests a macOS notification when a report is ready.
 A shared file lock prevents overlap. Completed batches are saved before the next
 batch. A failed request retries on the next check. Run and unit-test commands
-do not change hook trust or create a recurring chat. Stop the LaunchAgent before
-restoring the old skill installation.
+do not change hook trust or create a recurring chat. To choose a model, put its CLI identifier in `.local/reviews/model.txt`. Stop the LaunchAgent before moving the checkout.
 
 ### Privacy
 
@@ -103,3 +106,8 @@ classifications, usage, generic recommendations, reports and scheduler status.
 Source messages are read on demand. Removing a conversation makes its example
 unavailable. Weekly and monthly usage totals cover completed model calls,
 excluding separate pilot runs. The LaunchAgent is `local.comms.review`.
+
+
+## License
+
+[MIT](LICENSE) © Caio Viotti. Keep the copyright and permission notice with copies or substantial portions of this work.

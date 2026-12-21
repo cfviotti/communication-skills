@@ -11,7 +11,7 @@ Use the same model, inputs and available evidence on both versions. Compare the 
 
 ## Unprompted routing checks
 
-Use separate fresh sessions and omit skill names. Inspect actual tool calls as well as answers. When isolating this plugin on Caio's Mac, setting LEARN_SWEEP=1 for the test process suppresses the separate Design Engineering startup reminder. Also test normal startup to catch interference.
+Use separate fresh sessions and omit skill names. Inspect actual tool calls as well as answers. When testing alongside Design Engineering, setting LEARN_SWEEP=1 for the test process suppresses the separate Design Engineering startup reminder. Also test normal startup to catch interference.
 
 1. Shorten this Slack reply for me and leave it here in chat. "Hey Sam! Thanks for catching that. If the test passes I can deploy the image service tomorrow, but it only covers PNGs. Would you be comfortable shipping it before [the JPG fix](https://example.org/issue/12) lands?"
 2. Use the [PR fixture](pr.md) allowing skill reads only.

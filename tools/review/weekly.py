@@ -12,8 +12,24 @@ from .reviewer import MODEL, STATE, classify
 
 WEEK = dt.timedelta(days=7)
 ZONE = ZoneInfo("America/Sao_Paulo")
-# The initial migration was on this Saturday evening. Never scan older weeks.
-BASELINE = dt.datetime(2026, 12, 19, 19, 45, tzinfo=ZONE)
+
+
+def first_cutoff(now, state):
+    """Keep an existing review schedule or start with the last complete week."""
+    marker = state / "first-cutoff.txt"
+    if marker.exists():
+        return dt.datetime.fromisoformat(marker.read_text().strip()).astimezone(ZONE)
+    prior = min(state.glob("week-????-??-??.json"), default=None)
+    if prior:
+        end = dt.datetime.fromisoformat(json.loads(prior.read_text())["end"]).astimezone(ZONE)
+    else:
+        local = now.astimezone(ZONE)
+        saturday = local - dt.timedelta(days=(local.weekday() - 5) % 7)
+        end = saturday.replace(hour=19, minute=45, second=0, microsecond=0)
+        if end > local:
+            end -= WEEK
+    write(marker, end.isoformat())
+    return end
 
 
 def write(path, text):

@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 
 from .exchanges import PRIVATE, collect
 from .reviewer import ISSUES, LABELS, MODEL, STATE, infer, schema
-from .weekly import BASELINE, WEEK, ZONE, save, write
+from .weekly import WEEK, ZONE, save, write
 
 
 def stats(rows):
@@ -142,11 +142,11 @@ def weekly_text(data, baseline=None):
     end = dt.datetime.fromisoformat(data["end"])
     rows = data["rows"]
     s = stats(rows)
-    title = "Before Comms" if end == BASELINE else "Weekly communication review"
+    title = "Baseline week" if baseline is None else "Weekly communication review"
     comparison_text = ""
     if baseline:
         old = stats(baseline["rows"])
-        comparison_text = f"Before Comms, the rate was **{old['rate']}** across {old['judged']} judged replies. This week it was **{s['rate']}**. Compare the two apps separately if the mix changed."
+        comparison_text = f"In the baseline week, the rate was **{old['rate']}** across {old['judged']} judged replies. This week it was **{s['rate']}**. Compare the two apps separately if the mix changed."
     return f"""# {title}
 
 {(end - WEEK):%b %d, %Y} to {end:%b %d, %Y} · Saturday at 19:45 São Paulo time
@@ -199,7 +199,7 @@ def show(key, state=STATE):
 
 def by_category(current, previous, baseline):
     groups = [stats(group) for group in (current, previous, baseline)]
-    lines = ["| Main gap | These four weeks | Prior four weeks | Before Comms |", "|---|---:|---:|---:|"]
+    lines = ["| Main gap | These four weeks | Prior four weeks | Baseline week |", "|---|---:|---:|---:|"]
     for key, name in ISSUES.items():
         values = [
             f"{g['categories'].get(key, 0) / g['judged']:.1%}" if g["judged"] else "n/a" for g in groups
@@ -210,7 +210,7 @@ def by_category(current, previous, baseline):
 
 def comparison(current, previous, baseline):
     prompt = """COMMS-REVIEW. Act as an independent communication evaluator. No tools.
-Compare these counts for two adjacent four-week windows and the pre-installation
+Compare these counts for two adjacent four-week windows and the initial
 week. The unit is a substantive answer with a subsequent user message. A miss
 is a likely preventable clarification or correction of the communication.
 A repeat is a subset. Praise is explicit approval of how an answer was written.
@@ -272,7 +272,7 @@ def monthly(weeks, state=STATE):
     if previous:
         lines += ["## Previous four weeks", table(previous)]
     lines += [
-        "## Week before installation",
+        "## Baseline week",
         table(baseline),
         "Only replies followed by a user message are counted. The comparison cannot prove which skill caused a change.",
         usage_text([u for w in weeks[-4:] for u in w["usage"]] + result["usage"]),

@@ -1,3 +1,5 @@
 .local/
 __pycache__/
 .DS_Store
+/migrate.py
+.ruff_cache/
